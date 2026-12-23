@@ -221,6 +221,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sel .half{border-radius:13px;padding:3px 5px;min-width:52px;cursor:pointer}.sel .half.on{background:#d6e4fb;box-shadow:0 0 0 2px var(--act)}
 .card.sel{min-width:84px;background:#fff!important}
 .card.ghost{position:relative}
+.why{margin-top:14px}.why summary{font-size:18px}.why[open] summary{margin-bottom:10px}#lesson .goal{margin:0}#lessonTools .row:first-child{margin-top:16px}
+@media(max-width:960px){#lessonTools .row:first-child{margin-top:0}}
 </style>
 </head>
 <body>
@@ -393,7 +395,7 @@ const md = t => t.split(/(\{[^}]+\}|<[^>]+>)/).map(p => p[0] === '{' ? tex(p.sli
 const S = (o) => { const r = {}; for (const p in o) if (o[p]) r[p] = o[p]; return r; };
 const grid = (as, bs, f) => as.flatMap(a => bs.map(b => f(a, b)));
 const LEVELS = [
-{ ch: 'Le basi', t: 'La prima frazione',
+{ ch: 'Le basi', t: 'La prima frazione', open: true,
   text: `<p>Un programma FRACTRAN è una lista di frazioni. La memoria è <b>un solo numero intero</b>.</p>
   <p>A ogni passo si scorre la lista dall’inizio e si moltiplica il numero per la <b>prima frazione che dà un risultato intero</b>. Poi si ricomincia. Quando nessuna frazione va bene, il programma si ferma.</p>
   <p>Il trucco è scomporre il numero in primi. {12 = 2^2*3}: nell’abaco sono due palline sul 2 e una sul 3. Una frazione <b>toglie</b> le palline del denominatore e <b>aggiunge</b> quelle del numeratore.</p>
@@ -501,7 +503,7 @@ const LEVELS = [
   <p>Se stacchi da una parola e attacchi a un’altra, le cifre arrivano al contrario. È il comportamento di una pila: l’ultima entrata è la prima a uscire.</p>`,
   goal: 'Da {2^a*11} a {3^b}, dove b è a con le cifre binarie rovesciate. Per esempio 1101 diventa 1011.', ins: [0, 1, 2, 6, 11, 13, 20, 25].map(a => S({ 2: a, 11: 1 })), f: s => { let r = 0; for (let a = s[2] || 0; a; a >>= 1) r = 2 * r + (a & 1); return S({ 3: r }); }, show: [2, 3, 5, 7, 11],
   hint: 'Tieni il risultato sul 3. A ogni giro: porta i 2 a coppie sul 5; se ne avanza uno, metti un 7; sposta ogni 3 in due 7 e ogni 5 su un 2; infine riporta il 7 sul 3. Hai finito quando non ci sono più né 2 né 5.', sol: '5*13/2^2*11, 11/13  # stacca una cifra\n7*17/2*11  # era 1: mettila da parte\n2*17/5*11  # era 0, ma ce ne sono altre\n1/11  # parola finita\n7^2*19/3*17, 17/19  # raddoppia il risultato\n2*23/5*17, 17/23  # rimetti a posto la parola\n29/17\n3*31/7*29, 29/31, 11/29  # il risultato torna sul 3' },
-{ ch: 'Fino a Turing', t: 'Una macchina a contatori',
+{ ch: 'Fino a Turing', t: 'Una macchina a contatori', open: true,
   text: `<p>Una macchina a contatori ha pochi contatori e due soli tipi di istruzione: <b>aggiungi</b> e vai a una riga, oppure <b>togli</b> e vai a una riga, con un’altra destinazione se il contatore è vuoto. Marvin Minsky ha dimostrato che basta questo per calcolare tutto ciò che un computer può calcolare.</p>
   <p>Tradurla è meccanico. A ogni riga dai un primo, che è il suo segnale:</p>
   <table><tr><td>riga 11: aggiungi 3, vai a 13</td><td>{3*13/11}</td></tr><tr><td>riga 13: togli 2, vai a 17</td><td>{17/2*13}</td></tr><tr><td>se il 2 è vuoto, fine</td><td>{1/13}</td></tr></table>
@@ -864,7 +866,7 @@ function renderTests() {
 }
 function openLevel(i, scroll) {
   mode = 'lez'; lev = i; store.set('lev', i); const L = LEVELS[i]; results = null;
-  $('lesson').innerHTML = `<h2 style="--c:${CHC[L.ch]}"><span class="badge">${ic(LICONS[i])}</span>${i + 1}. ${L.t}</h2>${md(L.text)}<div class="goal"><b class="h">${ic('target')}Obiettivo</b>${md(L.goal)}</div>`;
+  $('lesson').innerHTML = `<h2 style="--c:${CHC[L.ch]}"><span class="badge">${ic(LICONS[i])}</span>${i + 1}. ${L.t}</h2><div class="goal"><b class="h">${ic('target')}Obiettivo</b>${md(L.goal)}</div><details class="why"${L.open ? ' open' : ''}><summary>${ic('book-open')}Spiegazione</summary>${md(L.text)}</details>`;
   $('lessonTools').innerHTML = `<div class="row"><button class="btn main" id="verify">${ic('check')}Verifica</button><button class="btn" id="help"></button></div><div id="verdict" aria-live="polite"></div><div id="extra"></div><h3>Casi di prova</h3><p class="note">Tocca un caso per vederlo girare sull’abaco.</p><div class="tests" id="tests"></div>`;
   $('verify').onclick = verify; let stage = 0; const H = $('help'), face = () => { H.innerHTML = [ic('lightbulb') + 'Suggerimento', ic('key-round') + 'Soluzione', ic('x') + 'Nascondi'][stage]; }; face();
   H.onclick = () => { stage = (stage + 1) % 3; face(); $('extra').innerHTML = ['', `<div class="reveal">${md(L.hint)}</div>`, `<div class="reveal">${listHTML(L.sol)}<button class="btn" id="useSol" style="margin-top:9px">Metti nel programma</button></div>`][stage];
